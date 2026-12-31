@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thám hiểm Toán 4</title>
-<meta name="claude:search" content="Trò chơi ôn tập Toán lớp 4 gồm 10 buổi, mỗi buổi 15 câu về số, đổi đơn vị và hình học. Năm chủ đề luân phiên: vũ trụ, đua xe, biển, khủng long, bóng đá. Học sinh tông đáp án, lái nhân vật, nối, lật thẻ, ghép số, bấm cạnh hình, vẽ trên lưới chấm; câu sai làm lại đến khi đúng. Interactive grade 4 math game in Vietnamese.">
+<meta name="claude:search" content="Trò chơi ôn tập Toán lớp 4 gồm 10 buổi, mỗi buổi 15 câu về số, đổi đơn vị và hình học. Năm chủ đề luân phiên: vũ trụ, đua xe, biển, khủng long, bóng đá. Học sinh tông đáp án, lái nhân vật, nối, phân loại, ghép số, bấm cạnh hình, trả lời chuỗi câu hỏi về một hình; câu sai làm lại đến khi đúng. Interactive grade 4 math game in Vietnamese.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
 <style>
@@ -144,7 +144,7 @@ button:disabled{cursor:default}
 .good .it[aria-pressed=true] .pl{background:#c9f5d8}.bad .it[aria-pressed=true] .pl{background:#ffdada}
 .pan{background:#fff;border-radius:18px;padding:16px;box-shadow:0 5px 0 rgba(0,0,0,.25)}
 .good .pan{box-shadow:0 0 0 5px var(--ok)}.bad .pan{box-shadow:0 0 0 5px var(--no)}
-.now{height:142px;display:grid;place-items:center}.now .it{width:130px;height:130px}.now p{margin:0;background:#fff;padding:6px 14px;border-radius:12px;font-weight:600}
+.now{height:142px;display:grid;place-items:center}.now .it{width:130px;height:130px}.now .say{width:min(100%,430px);height:auto}.say .pl{padding:16px 22px}.bk .chip{line-height:1.25;min-height:44px}.now p{margin:0;background:#fff;padding:6px 14px;border-radius:12px;font-weight:600}
 .bas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
 .bk{background:#fff;border-radius:18px;border:4px solid var(--ink);overflow:hidden;min-height:200px;display:flex;flex-direction:column}
 .bk>button{background:var(--yel);font-weight:700;padding:10px 4px;width:100%;min-height:58px;line-height:1.2}
@@ -160,10 +160,6 @@ button:disabled{cursor:default}
 .noi svg.ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
 .nd{background:#eef4ff;border:3px solid var(--line);border-radius:14px;min-height:62px;padding:8px;font-weight:700;line-height:1.25;touch-action:none;display:grid;place-items:center;width:100%}
 .nd *{pointer-events:none}.nd .fig{width:90px}.nd.sel{background:var(--yel);border-color:var(--ink)}
-.lat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:640px;margin:auto}.lat.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
-.lat button{position:relative;height:122px;border-radius:16px;border:4px solid #fff;background:var(--back);overflow:hidden;font-weight:700;line-height:1.2;padding:4px;transition:rotate .2s;display:grid;place-items:center}
-.lat .up{background:#fff;border-color:var(--ink)}.lat .ok{background:#c9f5d8;border-color:var(--ok)}.lat svg{width:62px;height:62px}
-@media(max-width:560px){.lat{grid-template-columns:repeat(2,minmax(0,1fr))}.lat.c3{grid-template-columns:repeat(2,minmax(0,1fr))}.lat button{height:100px}}
 .xay{text-align:center}.sl{display:flex;justify-content:center;gap:5px;margin-bottom:22px;flex-wrap:nowrap}
 .sl button{flex:0 1 58px;height:70px;border:3px dashed #7d879b;border-radius:12px;font:800 34px/1 'Baloo 2',sans-serif;background:#f3f5fb}.sl .g{margin-left:12px}
 .sl .on{background:#e4f0ff;border:3px solid var(--blue)}
@@ -190,7 +186,7 @@ button:disabled{cursor:default}
 
 <script>
 /* ===================== NGÂN HÀNG CÂU HỎI =====================
-   Thầy cô sửa câu hỏi ở đây. Mỗi buổi 15 câu: câu 1-6 Số, câu 7-10 Đổi đơn vị, câu 11-15 Hình học.
+   Thầy cô sửa câu hỏi ở đây. Mỗi buổi 15 câu, thứ tự tùy ý: đổi chỗ các dòng là đổi thứ tự câu.
    Web tự xáo trộn thứ tự đáp án. Các dạng câu:
    bay(câu hỏi, [ĐÚNG, sai, sai...])            nhân vật tông vào đáp án
    lai(câu hỏi, [ĐÚNG, sai, sai])               lái sang trái, phải rồi phóng
@@ -198,198 +194,196 @@ button:disabled{cursor:default}
    loai(câu hỏi, [tên giỏ], [[mục giỏ 1], [mục giỏ 2]])   phân loại
    day(câu hỏi, [các mục theo đúng thứ tự])     nhảy theo thứ tự
    noi(câu hỏi, [[trái, phải], ...])            nối cặp
-   lat(câu hỏi, [[thẻ, thẻ], ...])              lật thẻ tìm cặp
    xay(câu hỏi, 'số đúng', 'chữ số thừa')       ghép chữ số thành số
    chu(câu hỏi, 'số', [vị trí đúng])            bấm vào chữ số, vị trí 1 là hàng đơn vị
    tia('số', cận dưới, cận trên, 'tên hàng')    làm tròn trên tia số
    so('trái', 'phải', '<' hoặc '>' hoặc '=')    cầu bập bênh so sánh
    hinh(câu hỏi, tên hình, [cạnh đúng], cạnh cho trước)   bấm vào cạnh
-   luoi(câu hỏi, kiểu, [[A],[B],[C]])           bấm chấm: 'hinh' vẽ đỉnh D, 'ss' song song, 'vg' vuông góc
+   bo(tên hình, [[câu hỏi, [cạnh đúng], cạnh cho trước], ...])   một hình, nhiều câu hỏi liên tiếp
    gio(câu hỏi, [các giờ đúng])                 quay kim giờ
    Chữ bắt đầu bằng # là hình vẽ, xem phần FIG.                        */
 const bay=(q,a)=>({t:'bay',q,a}),lai=(q,a)=>({t:'lai',q,a}),gom=(q,a,b)=>({t:'gom',q,a,b}),loai=(q,g,a)=>({t:'loai',q,g,a}),
- day=(q,a)=>({t:'day',q,a}),noi=(q,a)=>({t:'noi',q,a}),lat=(q,a)=>({t:'lat',q,a}),xay=(q,a,x)=>({t:'xay',q,a,x}),chu=(q,n,a)=>({t:'chu',q,n,a}),
+ day=(q,a)=>({t:'day',q,a}),noi=(q,a)=>({t:'noi',q,a}),xay=(q,a,x)=>({t:'xay',q,a,x}),chu=(q,n,a)=>({t:'chu',q,n,a}),
  tia=(n,lo,hi,h)=>({t:'tia',q:`Làm tròn số ${n} đến hàng ${h}.`,n,lo,hi}),so=(l,r,a)=>({t:'so',q:'Chọn dấu thích hợp.',l,r,a}),
- hinh=(q,f,a,g)=>({t:'hinh',q,f,a,g}),luoi=(q,k,p)=>({t:'luoi',q,k,p}),gio=(q,a)=>({t:'gio',q,a});
+ hinh=(q,f,a,g)=>({t:'hinh',q,f,a,g}),bo=(f,s)=>({t:'bo',f,s}),gio=(q,a)=>({t:'gio',q,a});
 
 const DAYS=[
 [ // Buổi 1: Vũ trụ
-xay('Ghép số "ba trăm bốn mươi hai nghìn sáu trăm linh năm".','342 605','18'),
 chu('Bấm vào chữ số ở hàng chục nghìn.','475 812',[5]),
-gom('Chọn tất cả số chẵn.',['24','130','356','98'],['47','205','611']),
-day('Nhảy từ số bé nhất đến số lớn nhất.',['9 500','12 300','21 300','32 100']),
-tia('47 320','40 000','50 000','chục nghìn'),
-noi('Nối hai số có tổng bằng 100.',[['40','60'],['75','25'],['88','12']]),
-lai('3 tấn bằng bao nhiêu ki-lô-gam?',['3 000 kg','300 kg','30 kg']),
-lat('Lật tìm các cặp bằng nhau.',[['1 m²','100 dm²'],['1 dm²','100 cm²'],['1 cm²','100 mm²']]),
+loai('Hai đường này song song hay vuông góc?',['Song song','Vuông góc'],[['Hai đường ray xe lửa','Hai mép dài của thước kẻ'],['Cột cờ và mặt sân','Hai cạnh kề nhau của khung cửa']]),
+bo('bhN',[['Bấm vào các cạnh song song với đoạn thẳng MN.',['AD','BC'],'MN'],['Bấm vào cạnh song song với cạnh AB.',['DC'],'AB'],['Bấm vào các đoạn thẳng dài bằng cạnh AD.',['MN','BC'],'AD']]),
 bay('1 giờ có bao nhiêu phút?',['60 phút','100 phút','24 phút','30 phút']),
-so('1 thế kỉ','100 năm','='),
 hinh('Bấm vào cạnh song song với cạnh AB.','cn',['DC'],'AB'),
 gio('Quay kim giờ để hai kim vuông góc với nhau.',[3,9]),
-gom('Chọn tất cả hình bình hành.',['#para','#para2'],['#trap','#tri','#quad']),
+loai('Đơn vị này đo diện tích hay khối lượng?',['Diện tích','Khối lượng'],[['m²','dm²','cm²'],['kg','tạ','tấn']]),
+gom('Chọn tất cả số chẵn.',['24','130','356','98'],['47','205','611']),
+day('Nhảy từ số bé nhất đến số lớn nhất.',['9 500','12 300','21 300','32 100']),
 bay('Hình nào là hình thoi?',['#thoi','#para','#trap','#tri']),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình bình hành ABCD.','hinh',[[2,1],[6,1],[5,4]]),
+xay('Ghép số "ba trăm bốn mươi hai nghìn sáu trăm linh năm".','342 605','18'),
+tia('47 320','40 000','50 000','chục nghìn'),
+gom('Chọn tất cả hình bình hành.',['#para','#para2'],['#trap','#tri','#quad']),
+lai('3 tấn bằng bao nhiêu ki-lô-gam?',['3 000 kg','300 kg','30 kg']),
+so('1 thế kỉ','100 năm','='),
 ],
 [ // Buổi 2: Đua xe
-noi('Nối số với cách đọc.',[['5 200','Năm nghìn hai trăm'],['5 020','Năm nghìn không trăm hai mươi'],['5 002','Năm nghìn không trăm linh hai']]),
-lai('Chữ số 5 trong số 352 046 có giá trị là bao nhiêu?',['50 000','5 000','500']),
 loai('Xếp mỗi số vào đúng chỗ.',['Số chẵn','Số lẻ'],[['12','50','368'],['27','91','405']]),
-so('45 678','45 768','<'),
-tia('638 150','600 000','700 000','trăm nghìn'),
-bay('Cách nào dễ tính nhất cho 36 + 78 + 64?',['(36 + 64) + 78','(36 + 78) + 64','(78 + 64) + 36']),
-xay('2 tạ = … kg','200','05'),
-so('1 m²','10 dm²','>'),
-gom('Chọn tất cả thời gian bằng 1 giờ.',['60 phút','3 600 giây'],['100 phút','24 giờ','60 giây']),
-lai('Năm 1945 thuộc thế kỉ nào?',['Thế kỉ XX','Thế kỉ XIX','Thế kỉ XXI']),
-gom('Chọn tất cả hình có hai đường thẳng song song.',['#ss','#ss2'],['#vg','#x60','#x30']),
-hinh('Bấm vào các cạnh vuông góc với cạnh AB.','cn',['AD','BC'],'AB'),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình bình hành ABCD.','hinh',[[1,1],[4,1],[6,4]]),
 hinh('ABCD là hình thoi. Bấm vào cạnh song song với cạnh AB.','thoi',['DC'],'AB'),
+xay('2 tạ = … kg','200','05'),
+gom('Chọn tất cả hình có hai đường thẳng song song.',['#ss','#ss2'],['#vg','#x60','#x30']),
+bay('Cách nào dễ tính nhất cho 36 + 78 + 64?',['(36 + 64) + 78','(36 + 78) + 64','(78 + 64) + 36']),
+gom('Chọn tất cả thời gian bằng 1 giờ.',['60 phút','3 600 giây'],['100 phút','24 giờ','60 giây']),
+lai('Chữ số 5 trong số 352 046 có giá trị là bao nhiêu?',['50 000','5 000','500']),
 gio('Phim bắt đầu lúc 7 giờ và dài 120 phút. Quay kim giờ đến lúc phim kết thúc.',[9]),
+bo('cnM',[['Bấm vào các cạnh song song với đoạn thẳng MN.',['AB','DC'],'MN'],['Bấm vào các cạnh vuông góc với đoạn thẳng MN.',['AD','BC'],'MN'],['Bấm vào cạnh song song với cạnh AD.',['BC'],'AD']]),
+lai('Năm 1945 thuộc thế kỉ nào?',['Thế kỉ XX','Thế kỉ XIX','Thế kỉ XXI']),
+so('45 678','45 768','<'),
+hinh('Bấm vào các cạnh vuông góc với cạnh AB.','cn',['AD','BC'],'AB'),
+noi('Nối số với cách đọc.',[['5 200','Năm nghìn hai trăm'],['5 020','Năm nghìn không trăm hai mươi'],['5 002','Năm nghìn không trăm linh hai']]),
+tia('638 150','600 000','700 000','trăm nghìn'),
+loai('Câu nào đúng về hình bình hành?',['Đúng','Sai'],[['Có hai cặp cạnh song song','Các cạnh đối diện bằng nhau'],['Chỉ có ba cạnh','Luôn có bốn góc vuông']]),
 ],
 [ // Buổi 3: Biển
-xay('Ghép số "bảy mươi nghìn không trăm mười tám".','70 018','36'),
-chu('Bấm vào chữ số ở hàng trăm nghìn.','1 902 345',[6]),
-gom('Chọn tất cả số lẻ.',['35','117','2 009'],['48','250','1 236','94']),
-day('Nhảy từ số lớn nhất đến số bé nhất.',['90 500','90 050','9 500','9 050']),
-tia('284 910','280 000','290 000','chục nghìn'),
-gom('Chọn các số cộng với 30 thì được số tròn trăm.',['70','170','470'],['50','130','240']),
-noi('Nối hai số đo bằng nhau.',[['1 tấn','10 tạ'],['1 tạ','10 yến'],['1 yến','10 kg']]),
-bay('5 dm² bằng bao nhiêu xăng-ti-mét vuông?',['500 cm²','50 cm²','5 000 cm²','5 cm²']),
-so('2 phút','100 giây','>'),
-day('Nhảy từ sự kiện xa xưa nhất đến gần đây nhất.',['Hai Bà Trưng khởi nghĩa, năm 40','Chiến thắng Bạch Đằng, năm 938','Dời đô ra Thăng Long, năm 1010','Cách mạng tháng Tám, năm 1945']),
-luoi('Bấm vào một chấm để vẽ đoạn thẳng CD song song với AB.','ss',[[1,1],[4,2],[2,4]]),
-loai('Hai đường thẳng này vuông góc hay song song?',['Vuông góc','Song song'],[['#vg','#vg2'],['#ss','#ss2']]),
-hinh('ABCD là hình bình hành. Bấm vào cạnh dài bằng cạnh AB.','bh',['DC'],'AB'),
-lai('Hình nào là hình thoi?',['#thoi','#para','#trap']),
 gio('Quay kim giờ để đồng hồ chỉ 15 giờ.',[3]),
+hinh('ABCD là hình bình hành. Bấm vào cạnh dài bằng cạnh AB.','bh',['DC'],'AB'),
+gom('Chọn tất cả số lẻ.',['35','117','2 009'],['48','250','1 236','94']),
+tia('284 910','280 000','290 000','chục nghìn'),
+loai('Hai đường thẳng này vuông góc hay song song?',['Vuông góc','Song song'],[['#vg','#vg2'],['#ss','#ss2']]),
+xay('Ghép số "bảy mươi nghìn không trăm mười tám".','70 018','36'),
+noi('Nối hai số đo bằng nhau.',[['1 tấn','10 tạ'],['1 tạ','10 yến'],['1 yến','10 kg']]),
+lai('Hình nào là hình thoi?',['#thoi','#para','#trap']),
+day('Nhảy từ sự kiện xa xưa nhất đến gần đây nhất.',['Hai Bà Trưng khởi nghĩa, năm 40','Chiến thắng Bạch Đằng, năm 938','Dời đô ra Thăng Long, năm 1010','Cách mạng tháng Tám, năm 1945']),
+bay('5 dm² bằng bao nhiêu xăng-ti-mét vuông?',['500 cm²','50 cm²','5 000 cm²','5 cm²']),
+bo('nha',[['Bấm vào đoạn thẳng song song với cạnh CD.',['BE'],'CD'],['Bấm vào các cạnh vuông góc với cạnh CD.',['BC','DE'],'CD'],['Bấm vào cạnh song song với cạnh BC.',['DE'],'BC']]),
+noi('Nối hình với tên gọi.',[['#thoi','Hình thoi'],['#para','Hình bình hành'],['#vuong','Hình vuông']]),
+so('2 phút','100 giây','>'),
+day('Nhảy từ số lớn nhất đến số bé nhất.',['90 500','90 050','9 500','9 050']),
+chu('Bấm vào chữ số ở hàng trăm nghìn.','1 902 345',[6]),
 ],
 [ // Buổi 4: Khủng long
-lat('Lật tìm số và cách đọc.',[['10 000','Mười nghìn'],['100 000','Một trăm nghìn'],['1 000 000','Một triệu']]),
-noi('Nối mỗi số với giá trị của chữ số 6 trong số đó.',[['6 125','6 000'],['2 650','600'],['1 062','60'],['3 416','6']]),
-lai('Số chẵn nào tiếp theo? 126, 128, …',['130','129','131']),
-bay('Số nào lớn nhất?',['87 210','78 210','72 810','81 270']),
-tia('752 400','700 000','800 000','trăm nghìn'),
-so('128 + 356','356 + 128','='),
-gom('Chọn tất cả số đo bằng 1 tấn.',['1 000 kg','10 tạ','100 yến'],['100 kg','10 yến','1 000 tạ']),
-xay('4 m² = … dm²','400','07'),
-loai('Đơn vị này dùng để đo gì?',['Khối lượng','Diện tích','Thời gian'],[['tấn','yến'],['m²','cm²'],['giây','thế kỉ']]),
 lai('Thế kỉ XXI bắt đầu từ năm nào?',['Năm 2001','Năm 2000','Năm 2100']),
-hinh('Bấm vào các cạnh song song với đoạn thẳng MN.','cnM',['AB','DC'],'MN'),
-bay('Hình nào có hai đường thẳng vuông góc?',['#vg','#ss','#x60','#x30']),
-gom('Chọn tất cả hình bình hành.',['#para2','#para'],['#trap','#quad','#tri']),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình thoi ABCD.','hinh',[[1,2],[3,1],[5,2]]),
+loai('Đơn vị này dùng để đo gì?',['Khối lượng','Diện tích','Thời gian'],[['tấn','yến'],['m²','cm²'],['giây','thế kỉ']]),
+tia('752 400','700 000','800 000','trăm nghìn'),
+loai('Câu nào đúng về hình thoi?',['Đúng','Sai'],[['Có bốn cạnh bằng nhau','Có hai cặp cạnh song song'],['Chỉ có ba đỉnh','Luôn có bốn góc vuông']]),
+gom('Chọn tất cả số đo bằng 1 tấn.',['1 000 kg','10 tạ','100 yến'],['100 kg','10 yến','1 000 tạ']),
 hinh('Bấm vào cạnh vuông góc với cả hai cạnh AB và DC.','tv',['AD']),
+bay('Hình nào có hai đường thẳng vuông góc?',['#vg','#ss','#x60','#x30']),
+xay('Ghép số "bốn mươi lăm nghìn không trăm ba mươi".','45 030','12'),
+gom('Chọn tất cả hình bình hành.',['#para2','#para'],['#trap','#quad','#tri']),
+xay('4 m² = … dm²','400','07'),
+noi('Nối mỗi số với giá trị của chữ số 6 trong số đó.',[['6 125','6 000'],['2 650','600'],['1 062','60'],['3 416','6']]),
+bo('cua',[['Bấm vào các đoạn thẳng song song với MN.',['AD','BC'],'MN'],['Bấm vào các đoạn thẳng song song với PQ.',['AB','DC'],'PQ'],['Bấm vào tất cả đoạn thẳng vuông góc với MN.',['AB','DC','PQ'],'MN']]),
+bay('Số nào lớn nhất?',['87 210','78 210','72 810','81 270']),
+hinh('Bấm vào các cạnh song song với đoạn thẳng MN.','cnM',['AB','DC'],'MN'),
+lai('Số chẵn nào tiếp theo? 126, 128, …',['130','129','131']),
 ],
 [ // Buổi 5: Bóng đá
-xay('Ghép số "tám triệu không trăm ba mươi nghìn".','8 030 000','35'),
-gom('Chọn các số có chữ số 5 ở hàng nghìn.',['5 214','85 036','125 900'],['51 340','2 580','6 205']),
-chu('Nhìn vào chữ số nào để biết 24 681 là số lẻ?','24 681',[1]),
 day('Nhảy từ số bé nhất đến số lớn nhất.',['1 050 000','1 500 000','5 010 000','5 100 000']),
-tia('1 349 000','1 300 000','1 400 000','trăm nghìn'),
-lat('Lật tìm hai số có tổng bằng 100.',[['30','70'],['45','55'],['99','1']]),
-so('5 yến','50 kg','='),
-lai('2 m² 5 dm² bằng bao nhiêu đề-xi-mét vuông?',['205 dm²','25 dm²','250 dm²']),
+gom('Chọn các số có chữ số 5 ở hàng nghìn.',['5 214','85 036','125 900'],['51 340','2 580','6 205']),
 noi('Nối hai khoảng thời gian bằng nhau.',[['1 phút','60 giây'],['1 giờ','60 phút'],['1 ngày','24 giờ'],['1 thế kỉ','100 năm']]),
-bay('Lý Thái Tổ dời đô năm 1010. Năm đó thuộc thế kỉ nào?',['Thế kỉ XI','Thế kỉ X','Thế kỉ XII','Thế kỉ IX']),
-hinh('ABCD là hình bình hành. Bấm vào cạnh song song với cạnh AD.','bh',['BC'],'AD'),
-luoi('Bấm vào một chấm để vẽ đoạn thẳng CD vuông góc với AB.','vg',[[1,1],[6,1],[3,3]]),
-loai('Đây có phải hình bình hành không?',['Hình bình hành','Không phải'],[['#para','#para2'],['#trap','#tri']]),
-hinh('ABCD là hình thoi. Bấm vào tất cả cạnh dài bằng cạnh AB.','thoi',['BC','DC','AD'],'AB'),
 gio('Quay kim giờ để hai kim tạo thành một đường thẳng.',[6]),
+xay('Ghép số "tám triệu không trăm ba mươi nghìn".','8 030 000','35'),
+noi('Nối hình vẽ với tên gọi.',[['#ss','Song song'],['#vg','Vuông góc'],['#x60','Cắt nhau nhưng không vuông góc']]),
+bay('Lý Thái Tổ dời đô năm 1010. Năm đó thuộc thế kỉ nào?',['Thế kỉ XI','Thế kỉ X','Thế kỉ XII','Thế kỉ IX']),
+gom('Chọn tất cả hình thoi.',['#thoi','#thoi2'],['#para','#trap','#cn','#tri']),
+hinh('ABCD là hình thoi. Bấm vào tất cả cạnh dài bằng cạnh AB.','thoi',['BC','DC','AD'],'AB'),
+so('5 yến','50 kg','='),
+loai('Đây có phải hình bình hành không?',['Hình bình hành','Không phải'],[['#para','#para2'],['#trap','#tri']]),
+lai('2 m² 5 dm² bằng bao nhiêu đề-xi-mét vuông?',['205 dm²','25 dm²','250 dm²']),
+chu('Nhìn vào chữ số nào để biết 24 681 là số lẻ?','24 681',[1]),
+hinh('ABCD là hình bình hành. Bấm vào cạnh song song với cạnh AD.','bh',['BC'],'AD'),
+tia('1 349 000','1 300 000','1 400 000','trăm nghìn'),
 ],
 [ // Buổi 6: Vũ trụ
-noi('Nối cách đọc với số.',[['Bốn mươi lăm nghìn ba trăm','45 300'],['Bốn mươi lăm nghìn không trăm ba mươi','45 030'],['Bốn mươi lăm nghìn không trăm linh ba','45 003']]),
+gio('Phi hành gia ngủ trưa lúc 12 giờ và ngủ 60 phút. Quay kim giờ đến lúc thức dậy.',[1]),
+bay('Số nào bé nhất?',['10 289','10 298','10 892','12 089']),
 xay('Ghép số gồm 6 trăm nghìn, 4 nghìn và 5 đơn vị.','604 005','21'),
 loai('Xếp mỗi số vào đúng chỗ.',['Số chẵn','Số lẻ'],[['1 250','3 684','708'],['2 047','999','4 321']]),
-bay('Số nào bé nhất?',['10 289','10 298','10 892','12 089']),
-tia('465 730','460 000','470 000','chục nghìn'),
-lai('Số nào còn thiếu? 25 + 48 + 75 = 48 + …',['100','90','125']),
-gom('Chọn các số đo lớn hơn 1 tạ.',['1 tấn','200 kg','15 yến'],['90 kg','5 yến','50 kg']),
-lat('Lật tìm các cặp bằng nhau.',[['2 m²','200 dm²'],['3 dm²','300 cm²'],['4 cm²','400 mm²']]),
+bo('cnN',[['Bấm vào các cạnh song song với đoạn thẳng MN.',['AD','BC'],'MN'],['Bấm vào các cạnh vuông góc với đoạn thẳng MN.',['AB','DC'],'MN'],['Bấm vào cạnh song song với cạnh AB.',['DC'],'AB']]),
+lai('Hình nào chỉ có một cặp cạnh song song?',['#trap','#para','#cn']),
 xay('3 giờ = … phút','180','04'),
+bo('bacthang',[['Bấm vào các cạnh song song với cạnh AB.',['CD','EG'],'AB'],['Bấm vào các cạnh song song với cạnh BC.',['DE','AG'],'BC'],['Bấm vào cạnh dài nhất của hình.',['EG']]]),
 so('Nửa thế kỉ','50 năm','='),
-luoi('Bấm vào một chấm để vẽ đoạn thẳng CD song song với AB.','ss',[[1,4],[3,1],[4,4]]),
-gom('Chọn tất cả hình có hai đường thẳng vuông góc.',['#vg','#vg2'],['#ss','#x60','#x30']),
+gom('Chọn các số đo lớn hơn 1 tạ.',['1 tấn','200 kg','15 yến'],['90 kg','5 yến','50 kg']),
 hinh('ABCD là hình bình hành. Bấm vào cạnh song song với cạnh AB.','bh',['DC'],'AB'),
+day('Nhảy từ diện tích bé nhất đến lớn nhất.',['1 mm²','1 cm²','1 dm²','1 m²']),
+tia('465 730','460 000','470 000','chục nghìn'),
+gom('Chọn tất cả hình có hai đường thẳng vuông góc.',['#vg','#vg2'],['#ss','#x60','#x30']),
 loai('Đây có phải hình thoi không?',['Hình thoi','Không phải'],[['#thoi','#thoi2'],['#para','#trap']]),
-gio('Phi hành gia ngủ trưa lúc 12 giờ và ngủ 60 phút. Quay kim giờ đến lúc thức dậy.',[1]),
 ],
 [ // Buổi 7: Đua xe
-xay('Ghép số "chín trăm mười lăm nghìn bốn trăm".','915 400','26'),
-chu('Bấm vào chữ số ở hàng trăm.','683 157',[3]),
-day('Nhảy theo các số lẻ liên tiếp, từ bé đến lớn.',['97','99','101','103']),
-so('9 999','10 000','<'),
-tia('1 762 000','1 700 000','1 800 000','trăm nghìn'),
-noi('Nối hai số có tổng bằng 1 000.',[['600','400'],['750','250'],['990','10']]),
-lat('Lật tìm các cặp bằng nhau.',[['3 tấn','3 000 kg'],['3 tạ','300 kg'],['3 yến','30 kg']]),
-gom('Chọn tất cả số đo bằng 1 m².',['100 dm²','10 000 cm²'],['10 dm²','100 cm²','1 000 cm²']),
-lai('1 phút 30 giây bằng bao nhiêu giây?',['90 giây','130 giây','60 giây']),
-bay('Năm 2026 thuộc thế kỉ nào?',['Thế kỉ XXI','Thế kỉ XX','Thế kỉ XXII','Thế kỉ XIX']),
-loai('Hai đường thẳng này song song hay cắt nhau?',['Song song','Cắt nhau'],[['#ss','#ss2'],['#x60','#x30']]),
-hinh('MNPQ là hình vuông. Bấm vào các cạnh vuông góc với cạnh MN.','vuong',['MQ','NP'],'MN'),
 bay('Hình nào là hình bình hành?',['#para2','#trap','#tri','#quad']),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình thoi ABCD.','hinh',[[3,0],[5,1],[6,3]]),
+xay('3 tạ = … kg','300','15'),
+gom('Chọn tất cả số đo bằng 1 m².',['100 dm²','10 000 cm²'],['10 dm²','100 cm²','1 000 cm²']),
 gio('Quay kim giờ để đồng hồ chỉ 20 giờ.',[8]),
+day('Nhảy theo các số lẻ liên tiếp, từ bé đến lớn.',['97','99','101','103']),
+tia('1 762 000','1 700 000','1 800 000','trăm nghìn'),
+hinh('MNPQ là hình vuông. Bấm vào các cạnh vuông góc với cạnh MN.','vuong',['MQ','NP'],'MN'),
+loai('Hai đường thẳng này song song hay cắt nhau?',['Song song','Cắt nhau'],[['#ss','#ss2'],['#x60','#x30']]),
+xay('Ghép số "chín trăm mười lăm nghìn bốn trăm".','915 400','26'),
+bo('cua',[['Bấm vào các đoạn thẳng song song với AB.',['DC','PQ'],'AB'],['Bấm vào tất cả đoạn thẳng vuông góc với PQ.',['AD','BC','MN'],'PQ'],['Bấm vào các đoạn thẳng dài bằng cạnh AD.',['BC','MN'],'AD']]),
+lai('1 phút 30 giây bằng bao nhiêu giây?',['90 giây','130 giây','60 giây']),
+chu('Bấm vào chữ số ở hàng trăm.','683 157',[3]),
+gom('Chọn tất cả hình có bốn cạnh bằng nhau.',['#thoi','#vuong','#thoi2'],['#para','#cn','#trap']),
+bo('thoiD',[['Bấm vào cạnh song song với cạnh AB.',['DC'],'AB'],['Bấm vào tất cả cạnh dài bằng cạnh AB.',['BC','DC','AD'],'AB'],['Bấm vào đường chéo vuông góc với AC.',['BD'],'AC']]),
+bay('Năm 2026 thuộc thế kỉ nào?',['Thế kỉ XXI','Thế kỉ XX','Thế kỉ XXII','Thế kỉ XIX']),
 ],
 [ // Buổi 8: Biển
-noi('Nối cho đúng.',[['7 triệu và 2 trăm nghìn','7 200 000'],['7 triệu và 2 chục nghìn','7 020 000'],['7 triệu và 2 nghìn','7 002 000']]),
-bay('Chữ số 2 trong số 24 680 135 có giá trị là bao nhiêu?',['20 000 000','2 000 000','200 000']),
+loai('Câu nào đúng về hai đường thẳng song song?',['Đúng','Sai'],[['Không bao giờ cắt nhau','Hai đường ray xe lửa là ví dụ'],['Cắt nhau tạo thành góc vuông','Có một điểm chung']]),
 xay('Dùng cả ba chữ số 2, 3, 5 để ghép thành số chẵn lớn nhất.','532',''),
-gom('Chọn tất cả số lớn hơn 50 000.',['50 001','61 000','105 000'],['49 999','9 800','15 000']),
-tia('95 480','90 000','100 000','chục nghìn'),
-lai('(a + b) + c bằng biểu thức nào?',['a + (b + c)','a + b − c','(a + b) × c']),
-xay('5 tấn = … kg','5 000','3'),
-so('3 dm²','300 cm²','='),
-lat('Lật tìm các cặp bằng nhau.',[['2 phút','120 giây'],['2 giờ','120 phút'],['2 ngày','48 giờ'],['2 thế kỉ','200 năm']]),
-loai('Mỗi năm thuộc thế kỉ nào?',['Thế kỉ XX','Thế kỉ XXI'],[['1945','1975','2000'],['2001','2026']]),
+noi('Nối cho đúng.',[['7 triệu và 2 trăm nghìn','7 200 000'],['7 triệu và 2 chục nghìn','7 020 000'],['7 triệu và 2 nghìn','7 002 000']]),
+gom('Chọn tất cả hình có góc vuông.',['#cn','#vuong','#tgv'],['#para','#thoi','#tri']),
 hinh('Bấm vào các cạnh song song với đoạn thẳng MN.','cnN',['AD','BC'],'MN'),
-luoi('Bấm vào một chấm để vẽ đoạn thẳng CD vuông góc với AB.','vg',[[2,0],[2,5],[5,2]]),
+xay('5 tấn = … kg','5 000','3'),
 noi('Nối hình với tên gọi.',[['#thoi','Hình thoi'],['#para','Hình bình hành'],['#cn','Hình chữ nhật'],['#tri','Hình tam giác']]),
+so('3 dm²','300 cm²','='),
+tia('95 480','90 000','100 000','chục nghìn'),
+gom('Chọn tất cả số lớn hơn 50 000.',['50 001','61 000','105 000'],['49 999','9 800','15 000']),
 bay('Hình nào là hình thoi?',['#thoi2','#para2','#trap','#quad']),
+loai('Mỗi năm thuộc thế kỉ nào?',['Thế kỉ XX','Thế kỉ XXI'],[['1945','1975','2000'],['2001','2026']]),
+bo('bh',[['ABCD là hình bình hành. Bấm vào cạnh song song với cạnh AB.',['DC'],'AB'],['Bấm vào cạnh song song với cạnh BC.',['AD'],'BC'],['Bấm vào cạnh dài bằng cạnh DC.',['AB'],'DC']]),
+lai('2 giờ bằng bao nhiêu phút?',['120 phút','200 phút','60 phút']),
 gio('Thuyền ra khơi lúc 5 giờ và đi trong 180 phút. Quay kim giờ đến lúc thuyền về bến.',[8]),
 ],
 [ // Buổi 9: Khủng long
-xay('Ghép số "mười hai triệu ba trăm nghìn".','12 300 000','4'),
-loai('Trong số 683 157, mỗi chữ số thuộc lớp nào?',['Lớp nghìn','Lớp đơn vị'],[['6','8','3'],['1','5','7']]),
-gom('Chọn tất cả số lẻ.',['13','275','4 001'],['60','842','3 336']),
-day('Nhảy từ số bé nhất đến số lớn nhất.',['35 000','300 500','305 000','350 000']),
-tia('234 900','230 000','240 000','chục nghìn'),
-lat('Lật tìm hai số có tổng bằng 200.',[['50','150'],['80','120'],['199','1']]),
 noi('Nối hai số đo bằng nhau.',[['4 000 kg','4 tấn'],['50 kg','5 yến'],['600 kg','6 tạ']]),
+bo('nha',[['Bấm vào cạnh song song với cạnh DE.',['BC'],'DE'],['Bấm vào các đoạn thẳng vuông góc với cạnh BC.',['CD','BE'],'BC'],['Bấm vào cạnh song song với đoạn thẳng BE.',['CD'],'BE']]),
 lai('700 dm² bằng bao nhiêu mét vuông?',['7 m²','70 m²','700 m²']),
+gom('Chọn tất cả số lẻ.',['13','275','4 001'],['60','842','3 336']),
+hinh('Bấm vào các cạnh vuông góc với cạnh AD.','tv',['AB','DC'],'AD'),
+loai('Hình này có mấy cặp cạnh song song?',['1 cặp','2 cặp'],[['#trap','#trapv'],['#para','#cn','#thoi']]),
 bay('240 giây bằng bao nhiêu phút?',['4 phút','24 phút','2 phút','40 phút']),
 xay('Thế kỉ XX kết thúc vào năm …','2000','19'),
-gom('Chọn tất cả hình có cặp cạnh song song.',['#cn','#trap','#para'],['#tri','#quad']),
-hinh('Bấm vào các cạnh vuông góc với cạnh AD.','tv',['AB','DC'],'AD'),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình bình hành ABCD.','hinh',[[1,2],[4,0],[6,2]]),
-hinh('Bấm vào đoạn thẳng vuông góc với đường chéo AC của hình thoi.','thoiD',['BD'],'AC'),
 gio('Quay kim giờ để đồng hồ chỉ 16 giờ.',[4]),
+gom('Chọn tất cả hình có cặp cạnh song song.',['#cn','#trap','#para'],['#tri','#quad']),
+tia('234 900','230 000','240 000','chục nghìn'),
+bay('Hình nào có hai đường thẳng cắt nhau nhưng không vuông góc?',['#x60','#vg','#ss','#vg2']),
+hinh('Bấm vào đoạn thẳng vuông góc với đường chéo AC của hình thoi.','thoiD',['BD'],'AC'),
+loai('Trong số 683 157, mỗi chữ số thuộc lớp nào?',['Lớp nghìn','Lớp đơn vị'],[['6','8','3'],['1','5','7']]),
+day('Nhảy từ số bé nhất đến số lớn nhất.',['35 000','300 500','305 000','350 000']),
 ],
 [ // Buổi 10: Bóng đá
-bay('Số "hai triệu không trăm linh năm nghìn" viết là:',['2 005 000','2 500 000','2 050 000']),
-chu('Bấm vào chữ số 7 có giá trị lớn hơn.','37 572',[4]),
-loai('Chia cầu thủ theo số áo.',['Số chẵn','Số lẻ'],[['10','8','22'],['7','11','99']]),
-so('706 215','700 625','>'),
 tia('496 200','490 000','500 000','chục nghìn'),
-gom('Tổng nào bằng 12 + 30 + 8? Chọn tất cả.',['12 + 8 + 30','30 + 8 + 12'],['12 + 38 + 8','30 + 12','12 + 30 + 18']),
-day('Nhảy từ nhẹ nhất đến nặng nhất.',['1 kg','1 yến','1 tạ','1 tấn']),
-noi('Nối hai số đo bằng nhau.',[['1 m² 20 dm²','120 dm²'],['1 m² 2 dm²','102 dm²'],['2 m²','200 dm²']]),
-xay('1 giờ 15 phút = … phút','75','16'),
-lat('Lật tìm năm và thế kỉ.',[['Năm 1789','Thế kỉ XVIII'],['Năm 1890','Thế kỉ XIX'],['Năm 1975','Thế kỉ XX']]),
+so('706 215','700 625','>'),
 lai('Hình nào có hai đường thẳng song song?',['#ss2','#vg','#x30']),
-hinh('Bấm vào các cạnh vuông góc với đoạn thẳng MN.','cnM',['AD','BC'],'MN'),
 hinh('ABCD là hình bình hành. Bấm vào cạnh dài bằng cạnh BC.','bh',['AD'],'BC'),
-luoi('Bấm vào chấm để đặt đỉnh D, hoàn thành hình thoi ABCD.','hinh',[[1,3],[2,1],[3,3]]),
+lai('Năm 1890 thuộc thế kỉ nào?',['Thế kỉ XIX','Thế kỉ XVIII','Thế kỉ XX']),
+bo('bacthang',[['Bấm vào các cạnh song song với cạnh CD.',['AB','EG'],'CD'],['Bấm vào các cạnh song song với cạnh AG.',['BC','DE'],'AG'],['Bấm vào cạnh vuông góc với cạnh AB tại điểm B.',['BC'],'AB']]),
+xay('1 giờ 15 phút = … phút','75','16'),
+bay('Số "hai triệu không trăm linh năm nghìn" viết là:',['2 005 000','2 500 000','2 050 000']),
+loai('Hình này có góc vuông không?',['Có góc vuông','Không có'],[['#cn','#tgv'],['#para','#thoi']]),
 gio('Trận đấu bắt đầu khi hai kim vuông góc. Quay kim giờ đến một giờ như thế.',[3,9]),
+day('Nhảy từ nhẹ nhất đến nặng nhất.',['1 kg','1 yến','1 tạ','1 tấn']),
+loai('Chia cầu thủ theo số áo.',['Số chẵn','Số lẻ'],[['10','8','22'],['7','11','99']]),
+hinh('Bấm vào các cạnh vuông góc với đoạn thẳng MN.','cnM',['AD','BC'],'MN'),
+noi('Nối hai số đo bằng nhau.',[['1 m² 20 dm²','120 dm²'],['1 m² 2 dm²','102 dm²'],['2 m²','200 dm²']]),
+gom('Chọn tất cả hình bình hành.',['#para','#para2'],['#trap','#trapv','#quad','#tri']),
 ],
 ];
-const SEC=[['Số',6],['Đổi đơn vị',4],['Hình học',5]];
 
 /* ===================== HÌNH VẼ ===================== */
 const pg=p=>`<path d="M${p}z" fill="#cfe6ff" stroke="#1d1b2e" stroke-width="4" stroke-linejoin="round"/>`,l2=(a,b)=>`<path d="M${a}M${b}" stroke="#1d1b2e" stroke-width="5" stroke-linecap="round"/>`;
 const FIG={para:pg('32 14L114 14 88 66 6 66'),para2:pg('8 10L68 24 112 72 52 58'),thoi:pg('60 5L108 40 60 75 12 40'),thoi2:pg('60 3L88 40 60 77 32 40'),
-trap:pg('38 14L82 14 112 66 8 66'),tri:pg('50 8L110 70 12 70'),quad:pg('24 22L84 8 108 70 12 58'),cn:pg('12 16L108 16 108 64 12 64'),
+trap:pg('38 14L82 14 112 66 8 66'),tri:pg('50 8L110 70 12 70'),quad:pg('24 22L84 8 108 70 12 58'),cn:pg('12 16L108 16 108 64 12 64'),vuong:pg('28 8L92 8 92 72 28 72'),tgv:pg('24 8L24 70 104 70'),trapv:pg('16 12L64 12 108 68 16 68'),
 ss:l2('10 28L110 28','10 56L110 56'),ss2:l2('14 52L88 8','32 72L106 28'),vg:l2('60 6L60 74','14 40L106 40'),vg2:l2('30 10L90 70','90 10L30 70'),x60:l2('38 8L82 72','12 44L108 36'),x30:l2('10 24L110 56','10 56L110 24')};
 const fig=n=>`<svg class="fig" viewBox="0 0 120 80" role="img" aria-label="Hình vẽ">${FIG[n]}</svg>`;
 /* hình có cạnh bấm được: đỉnh, các cạnh, góc vuông */
@@ -400,6 +394,10 @@ vuong:{p:{M:[100,30],N:[270,30],P:[270,200],Q:[100,200]},e:['MN','NP','QP','MQ']
 bh:{p:{A:[110,40],B:[320,40],C:[250,190],D:[40,190]},e:['AB','BC','DC','AD']},
 thoi:{p:{A:[40,115],B:[180,25],C:[320,115],D:[180,205]},e:['AB','BC','DC','AD']},
 thoiD:{p:{A:[40,115],B:[180,25],C:[320,115],D:[180,205]},e:['AB','BC','DC','AD','AC','BD']},
+bhN:{p:{A:[110,40],B:[320,40],C:[250,190],D:[40,190],M:[215,40],N:[145,190]},e:['AB','BC','DC','AD','MN']},
+cua:{p:{A:[60,25],B:[300,25],C:[300,195],D:[60,195],M:[180,25],N:[180,195],P:[60,110],Q:[300,110]},e:['AB','BC','DC','AD','MN','PQ'],r:'ABCD'},
+nha:{p:{A:[180,24],B:[290,92],C:[290,200],D:[70,200],E:[70,92]},e:['AB','BC','CD','DE','AE','BE'],r:'CD'},
+bacthang:{p:{A:[60,35],B:[170,35],C:[170,110],D:[310,110],E:[310,200],G:[60,200]},e:['AB','BC','CD','DE','EG','AG'],o:{C:[18,-10]}},
 tv:{p:{A:[60,35],B:[200,35],C:[320,195],D:[60,195]},e:['AB','BC','DC','AD'],r:'AD'}};
 
 /* ===================== 5 CHỦ ĐỀ ===================== */
@@ -415,7 +413,8 @@ const TH=[
 const $=i=>document.getElementById(i),KEY='tham-hiem-toan-4';
 let DB={best:{},cur:{}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null'),v1=JSON.parse(localStorage.getItem('duong-dua-toan-4')||'null');
- if(o)DB=Object.assign(DB,o);else if(v1&&v1.car)DB.car=v1.car /* giữ màu xe đã chọn ở bản cũ */}catch(e){}
+ if(o)DB=Object.assign(DB,o);else if(v1&&v1.car)DB.car=v1.car /* giữ màu xe đã chọn ở bản cũ */
+ for(const k in DB.cur)if(DB.cur[k].v!==2)delete DB.cur[k] /* bài làm dở theo thứ tự câu cũ */}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const nb=s=>esc(s).replace(/(\d) (?=\d{3}(?!\d))/g,'$1\u00a0').replace(/(\d) (?=(kg|cm²|dm²|mm²|m²|tạ|tấn|yến|phút|giây|giờ|năm)(?!\p{L}))/gu,'$1\u00a0');
@@ -452,7 +451,7 @@ function home(){$('play').hidden=true;$('home').hidden=false;
  $('days').innerHTML=DAYS.map((_,i)=>{const b=DB.best[i],c=DB.cur[i];
   return `<button data-d="${i}" class="${c?'cur':''}">${bg(i%5)}<span class="lb"><span>${TH[i%5].n}</span><span class="num">${i+1}</span></span><svg class="ch" aria-hidden="true"><use href="#c${i%5}"/></svg><span class="ft"><span>${c?'Chơi tiếp':b==null?'Chưa chơi':b+'/15'}</span>${strs(b==null?0:grade(b))}</span></button>`}).join('');scrollTo(0,0)}
 $('days').onclick=e=>{const b=e.target.closest('button');if(!b)return;d=+b.dataset.d;ti=d%5;T=TH[ti];
- S=DB.cur[d]||{at:0,first:{}};DB.cur[d]=S;save();
+ S=DB.cur[d]||{at:0,first:{},v:2};DB.cur[d]=S;save();
  $('pbg').innerHTML=T.bg;$('rail').querySelector('use').setAttribute('href','#c'+ti);$('ttl').textContent='Buổi '+(d+1);
  $('home').hidden=true;$('play').hidden=false;ask()};
 $('quit').onclick=home;
@@ -489,7 +488,7 @@ gom(Q,f,A){const all=[...Q.a,...Q.b],o=mix(all.length,A.seed),on=new Set;A.tip='
  f.onclick=e=>{const b=e.target.closest('.it');if(!b||A.done())return;const k=+b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));A.ready(on.size)};
  A.check=()=>on.size===Q.a.length&&[...on].every(k=>k<Q.a.length)},
 loai(Q,f,A){const all=Q.a.flatMap((g,i)=>g.map(x=>[x,i])),o=mix(all.length,A.seed),put=all.map(()=>null);A.tip='Bấm tên giỏ để thả vào. Bấm mục trong giỏ để lấy ra.';
- const draw=()=>{const c=o.find(k=>put[k]==null);f.innerHTML=`<div class="now">${c==null?'<p>Đã xếp hết. Bấm Kiểm tra nhé!</p>':`<div class="it" data-now="${c}">${shape(c)}<span class="pl" style="font-size:22px">${tx(all[c][0])}</span></div>`}</div><div class="bas">`+Q.g.map((g,i)=>`<div class="bk"><button data-g="${i}" ${c==null?'disabled':''}>${g}</button><div>${o.filter(k=>put[k]===i).map(k=>`<button class="chip" data-x="${k}">${tx(all[k][0])}</button>`).join('')}</div></div>`).join('')+'</div>';A.ready(c==null)};draw();
+ const draw=()=>{const c=o.find(k=>put[k]==null);f.innerHTML=`<div class="now">${c==null?'<p>Đã xếp hết. Bấm Kiểm tra nhé!</p>':`${all[c][0].length>12?`<div class="it say" data-now="${c}">`:`<div class="it" data-now="${c}">`+shape(c)}<span class="pl" style="font-size:22px">${tx(all[c][0])}</span></div>`}</div><div class="bas">`+Q.g.map((g,i)=>`<div class="bk"><button data-g="${i}" ${c==null?'disabled':''}>${g}</button><div>${o.filter(k=>put[k]===i).map(k=>`<button class="chip" data-x="${k}">${tx(all[k][0])}</button>`).join('')}</div></div>`).join('')+'</div>';A.ready(c==null)};draw();
  f.onclick=e=>{const b=e.target.closest('button');if(!b||A.done())return;if(b.dataset.x)put[+b.dataset.x]=null;else put[o.find(k=>put[k]==null)]=+b.dataset.g;draw()};
  A.check=()=>all.every((x,i)=>x[1]===put[i])},
 day(Q,f,A){const o=mixNo(Q.a.length,A.seed),p=[];A.tip='Bấm lần lượt theo thứ tự. Bấm lại ô cuối để lùi một bước.';
@@ -511,12 +510,6 @@ noi(Q,f,A){const n=Q.a.length,o=mixNo(n,A.seed),lk={};let sel=null,dr=null;const
  A.win('pointerup',e=>{if(!from)return;const a=from;from=null;dr=null;if(A.done())return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.nd');if(moved){if(b&&b.dataset.s!==a.dataset.s)join(a,b);draw()}});
  A.win('pointercancel',()=>{from=null;dr=null;draw()});A.win('resize',draw);
  box.onclick=e=>{const b=e.target.closest('.nd');if(b&&!A.done()&&!moved)tap(b);moved=false};A.check=()=>Q.a.every((_,i)=>lk[i]===i)},
-lat(Q,f,A){const c=Q.a.flatMap((p,i)=>p.map(x=>[x,i])),o=mix(c.length,A.seed);let up=[],n=0,busy=false;A.tip='Lật hai thẻ mỗi lượt và nhớ vị trí nhé.';
- f.innerHTML=`<div class="lat ${c.length===6?'c3':''}" style="--back:${T.back}">`+o.map((k,i)=>`<button data-k="${k}" aria-label="Thẻ ${i+1}"></button>`).join('')+'</div>';
- const back=`<svg aria-hidden="true"><use href="#${ti===4?'ball':'t'+ti}"/></svg>`,face=(b,s)=>{const x=c[b.dataset.k][0];b.classList.toggle('up',s);b.innerHTML=s?tx(x):back;b.setAttribute('aria-label',s?x:'Thẻ úp')};
- f.querySelectorAll('.lat button').forEach((b,i)=>{b.style.setProperty('--t',T.c[i%4]);face(b,false)});
- f.onclick=e=>{const b=e.target.closest('.lat button');if(!b||busy||A.done()||b.classList.contains('up'))return;face(b,true);up.push(b);
-  if(up.length===2){const[x,y]=up;up=[];if(c[x.dataset.k][1]===c[y.dataset.k][1]){x.classList.add('ok');y.classList.add('ok');burst(y);if(++n===Q.a.length){A.lock();A.judge(true)}}else{busy=true;setTimeout(()=>{if(x.isConnected){face(x,false);face(y,false)}busy=false},1100)}}}},
 xay(Q,f,A){const D=[...Q.a.replace(/ /g,'')],n=D.length,tl=[...D,...Q.x],o=mixNo(tl.length,A.seed),p=Array(n).fill(null);A.tip='Bấm chữ số để đặt vào ô. Bấm ô để lấy ra.';
  const draw=()=>{f.innerHTML='<div class="pan xay"><div class="sl">'+p.map((k,i)=>`<button data-s="${i}" class="${k!=null?'on':''} ${i&&(n-i)%3===0?'g':''}" aria-label="Ô ${i+1}${k!=null?': '+tl[k]:''}">${k!=null?tl[k]:''}</button>`).join('')+'</div><div class="tl">'+o.map(k=>`<button class="tile" data-k="${k}" ${p.includes(k)?'disabled':''}>${tl[k]}</button>`).join('')+'</div></div>'+me('right:4px;top:270px');f.style.height='380px';A.ready(p.every(k=>k!=null))};draw();
  f.onclick=e=>{const b=e.target.closest('button');if(!b||A.done())return;if(b.dataset.s)p[+b.dataset.s]=null;else{const i=p.indexOf(null);if(i<0)return;p[i]=+b.dataset.k}draw()};
@@ -532,21 +525,15 @@ tia(Q,f,A){const v=s=>+s.replace(/ /g,''),t=(v(Q.n)-v(Q.lo))/(v(Q.hi)-v(Q.lo)),r
 so(Q,f,A){let on=null;A.tip='Bên nào lớn hơn sẽ nặng hơn và chìm xuống.';
  f.innerHTML=`<div class="so"><div class="plank"><span class="pl">${nb(Q.l)}</span><span class="pl">${nb(Q.r)}</span></div><div class="piv"></div><div class="sg">${['>','=','<'].map(x=>`<button data-v="${esc(x)}" aria-pressed="false" aria-label="${{'>':'Lớn hơn','=':'Bằng','<':'Bé hơn'}[x]}">${esc(x)}</button>`).join('')}</div></div>`;
  f.onclick=e=>{const b=e.target.closest('.sg button');if(!b||A.done())return;on=b.dataset.v;f.querySelector('.plank').style.rotate=on==='<'?'7deg':on==='>'?'-7deg':'0deg';f.querySelectorAll('.sg button').forEach(x=>x.setAttribute('aria-pressed',x===b));A.ready(1)};A.check=()=>on===Q.a},
-hinh(Q,f,A){const g=G[Q.f],on=new Set,xs=Object.values(g.p),cx=xs.reduce((s,p)=>s+p[0],0)/xs.length,cy=xs.reduce((s,p)=>s+p[1],0)/xs.length;A.tip=(Q.g?`Đoạn ${Q.g} tô xanh là đoạn cho trước. `:'')+(Q.a.length>1?'Có nhiều hơn một đáp án.':'');
+hinh(Q,f,A){const g=G[Q.f],on=new Set,xs=Object.values(g.p),cx=xs.reduce((s,p)=>s+p[0],0)/xs.length,cy=xs.reduce((s,p)=>s+p[1],0)/xs.length;A.tip=(Q.g?`Đoạn ${Q.g} tô xanh là đoạn cho trước. `:'')+(Q.a.length>1?'Có nhiều hơn một đáp án, em bấm chọn hết nhé.':'');
  const sq=g.r?[...g.r].map(v=>{const p=g.p[v],nx=p[0]<cx?1:-1,ny=p[1]<cy?1:-1;return`<path d="M${p[0]+nx*16} ${p[1]}v${ny*16}h${-nx*16}" fill="none" stroke="#7d879b" stroke-width="2.500"/>`}).join(''):'';
  const draw=()=>{const sty=k=>k===Q.g?['#1677e6',9]:on.has(k)?[A.res===true?'#11803f':A.res===false?'#c4161f':'#f08a00',11]:['#1d1b2e',5];
-  f.innerHTML='<div class="pan geo"><svg viewBox="0 0 360 235">'+sq+[...g.e].sort((a,b)=>(on.has(a)||a===Q.g)-(on.has(b)||b===Q.g)).map(k=>{const a=g.p[k[0]],b=g.p[k[1]],[c,w]=sty(k),q=`x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-linecap="round"`;return`<g class="${k===Q.g?'':'eg'}" ${k===Q.g?'':`data-k="${k}" role="button" tabindex="0" aria-label="Đoạn ${k}" aria-pressed="${on.has(k)}"`}><line ${q} stroke="transparent" stroke-width="30"/><line class="v" ${q} stroke="${c}" stroke-width="${w}"/></g>`}).join('')+
-  Object.entries(g.p).map(([n,p])=>{const dx=p[0]-cx,dy=p[1]-cy,m=Math.hypot(dx,dy)||1;return`<text x="${p[0]+dx/m*20}" y="${p[1]+dy/m*20+6}" text-anchor="middle" font-size="19" font-weight="700">${n}</text>`}).join('')+'</svg></div>'};draw();
+  f.innerHTML='<div class="pan geo"><svg viewBox="0 -12 360 247">'+sq+[...g.e].sort((a,b)=>(on.has(a)||a===Q.g)-(on.has(b)||b===Q.g)).map(k=>{const a=g.p[k[0]],b=g.p[k[1]],[c,w]=sty(k),q=`x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke-linecap="round"`;return`<g class="${k===Q.g?'':'eg'}" ${k===Q.g?'':`data-k="${k}" role="button" tabindex="0" aria-label="Đoạn ${k}" aria-pressed="${on.has(k)}"`}><line ${q} stroke="transparent" stroke-width="30"/><line class="v" ${q} stroke="${c}" stroke-width="${w}"/></g>`}).join('')+
+  Object.entries(g.p).map(([n,p])=>{const dx=p[0]-cx,dy=p[1]-cy,m=Math.hypot(dx,dy)||1,o=g.o?.[n]||[dx/m*20,dy/m*20+6];return`<text x="${p[0]+o[0]}" y="${p[1]+o[1]}" text-anchor="middle" font-size="19" font-weight="700">${n}</text>`}).join('')+'</svg></div>'};draw();
  const tog=e=>{const b=e.target.closest('.eg');if(!b||A.done())return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);draw();A.ready(on.size)};f.onclick=tog;
  f.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const k=e.target.closest('.eg')?.dataset.k;if(k){e.preventDefault();tog(e);f.querySelector(`[data-k="${k}"]`).focus()}}};
  A.after=draw;A.check=()=>on.size===Q.a.length&&Q.a.every(k=>on.has(k))},
-luoi(Q,f,A){const[a,b,c]=Q.p,X=x=>25+x*44,Y=y=>24+y*44;let D=null;const poly=Q.k==='hinh';
- const pt=p=>`${X(p[0])} ${Y(p[1])}`,lb=(p,n,o)=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="#1d1b2e"/><text x="${X(p[0])+o[0]}" y="${Y(p[1])+o[1]}" text-anchor="middle" font-size="19" font-weight="700" stroke="#fff" stroke-width="5" paint-order="stroke">${n}</text>`;
- const draw=()=>{const col=A.res===true?'#11803f':A.res===false?'#c4161f':'#f08a00';let s='';for(let y=0;y<6;y++)for(let x=0;x<8;x++)if(![a,b,c].some(p=>p[0]===x&&p[1]===y))s+=`<g class="dot" data-x="${x}" data-y="${y}" role="button" tabindex="0" aria-label="Chấm cột ${x+1}, hàng ${y+1}"><circle cx="${X(x)}" cy="${Y(y)}" r="21" fill="transparent"/><circle class="d" cx="${X(x)}" cy="${Y(y)}" r="5" fill="#98a1b5"/></g>`;
-  const old=`<path d="M${pt(a)}L${pt(b)}${poly?'L'+pt(c):''}" fill="none" stroke="#1677e6" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`,nw=D?`<path d="M${pt(c)}L${pt(D)}${poly?'L'+pt(a):''}" fill="none" stroke="${col}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" pointer-events="none"/>`:'';
-  f.innerHTML=`<div class="pan geo"><svg viewBox="0 0 358 268">${old}${s}${nw}<g pointer-events="none">${lb(a,'A',[-14,-6])}${lb(b,'B',[14,-6])}${lb(c,'C',[15,17])}${D?lb(D,'D',[-14,17]):''}</g></svg></div>`;A.ready(!!D)};draw();
- const set=e=>{const g=e.target.closest('.dot');if(!g||A.done())return;D=[+g.dataset.x,+g.dataset.y];draw()};f.onclick=set;f.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.dot')){e.preventDefault();set(e)}};
- A.after=draw;A.check=()=>{const u=[b[0]-a[0],b[1]-a[1]],v=[D[0]-c[0],D[1]-c[1]];return poly?D[0]===a[0]+c[0]-b[0]&&D[1]===a[1]+c[1]-b[1]:Q.k==='ss'?u[0]*v[1]===u[1]*v[0]:u[0]*v[0]+u[1]*v[1]===0}},
+bo(Q,f,A){GAME.hinh(Q,f,A)},
 gio(Q,f,A){let h=null;A.tip='Kim phút (dài) đang chỉ số 12. Bấm vào một số để quay kim giờ (ngắn).';
  const draw=()=>{f.innerHTML='<div class="pan geo" style="max-width:380px"><svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="142" fill="#fff" stroke="#1d1b2e" stroke-width="9"/>'+Array.from({length:12},(_,i)=>{const n=i+1,t=n*Math.PI/6,x=150+Math.sin(t)*112,y=150-Math.cos(t)*112;return`<g class="dot" data-h="${n}" role="button" tabindex="0" aria-label="${n} giờ"><circle cx="${x}" cy="${y}" r="24" fill="${h===n?'#ffd21f':'#eef4ff'}"/><text x="${x}" y="${y+8}" text-anchor="middle" font-size="23" font-weight="700">${n}</text></g>`}).join('')+
  `<path d="M150 150V64" stroke="#1677e6" stroke-width="8" stroke-linecap="round" pointer-events="none"/>${h?`<path d="M150 150V96" stroke="#e0202c" stroke-width="12" stroke-linecap="round" transform="rotate(${h*30} 150 150)" pointer-events="none"/>`:''}<circle cx="150" cy="150" r="10"/></svg></div>`;A.ready(h)};draw();
@@ -555,16 +542,16 @@ gio(Q,f,A){let h=null;A.tip='Kim phút (dài) đang chỉ số 12. Bấm vào m�
 
 let off=[];
 function ask(){off.forEach(x=>x());off=[];rail();if(S.at>=DAYS[d].length)return finish();
- const n=S.at,Q=DAYS[d][n];let k=0,done=false,fin=false,r=0;while(n>=r+SEC[k][1])r+=SEC[k++][1];
- $('stage').innerHTML=`<section id="card"><div class="ask"><div class="meta">Chặng ${k+1}: ${SEC[k][0]} · Câu ${n+1}/15</div><h1 tabindex="-1">${nb(Q.q)}</h1><p class="tip"></p></div><div id="f"></div><div class="foot"><div id="say" role="status"></div><button class="go" id="ok" disabled>Kiểm tra</button></div></section>`;
+ const n=S.at;let Q=DAYS[d][n];const bo=Q.t==='bo'?Q.s.length:0,sub=bo?Math.min(S.sub||0,bo-1):0;if(bo)Q={t:'bo',f:Q.f,q:Q.s[sub][0],a:Q.s[sub][1],g:Q.s[sub][2]};let done=false,fin=false;
+ $('stage').innerHTML=`<section id="card"><div class="ask"><div class="meta">Câu ${n+1}/15${bo?` · Phần ${sub+1}/${bo}`:''}</div><h1 tabindex="-1">${nb(Q.q)}</h1><p class="tip"></p></div><div id="f"></div><div class="foot"><div id="say" role="status"></div><button class="go" id="ok" disabled>Kiểm tra</button></div></section>`;
  const ok=$('ok');
  const A={seed:(d+1)*100+n,res:null,done:()=>done,lock(){done=true},ready:v=>{if(!done)ok.disabled=!v},win(t,h){addEventListener(t,h);off.push(()=>removeEventListener(t,h))},
-  judge(right){done=fin=true;A.res=right;S.first[n]??=right?1:0;if(right)S.at++;save();rail();$('card').className=right?'good':'bad';$('say').textContent=right?'Đúng rồi!':'Chưa đúng';
-   ok.hidden=false;ok.parentNode.style.visibility='';ok.disabled=false;ok.textContent=!right?'Làm lại':S.at<15?'Câu tiếp theo':'Về đích';A.after&&A.after();ok.focus({preventScroll:true});ok.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}};
+  judge(right){done=fin=true;A.res=right;const more=right&&sub<bo-1;if(!more)S.first[n]??=right?1:0;if(more)S.sub=sub+1;else if(right){S.at++;S.sub=0}save();rail();$('card').className=right?'good':'bad';$('say').textContent=right?'Đúng rồi!':'Chưa đúng';
+   ok.hidden=false;ok.parentNode.style.visibility='';ok.disabled=false;ok.textContent=!right?'Làm lại':more?'Phần tiếp theo':S.at<15?'Câu tiếp theo':'Về đích';A.after&&A.after();ok.focus({preventScroll:true});ok.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})}};
  GAME[Q.t](Q,$('f'),A);
  const tp=$('card').querySelector('.tip');A.tip?tp.textContent=A.tip:tp.remove();
  if(!A.check){ok.hidden=true;ok.parentNode.style.visibility='hidden'}
- ok.onclick=()=>{if(fin)return ask();done=true;const v=A.check();A.judge(v);if(v&&Q.t!=='lat')burst($('f'))};
+ ok.onclick=()=>{if(fin)return ask();done=true;const v=A.check();A.judge(v);if(v)burst($('f'))};
  if(A.key)A.win('keydown',A.key);
  scrollTo(0,0);$('card').querySelector('h1').focus({preventScroll:true})}
 function finish(){const s=Object.values(S.first).reduce((a,b)=>a+b,0);DB.best[d]=Math.max(DB.best[d]??0,s);delete DB.cur[d];save();
